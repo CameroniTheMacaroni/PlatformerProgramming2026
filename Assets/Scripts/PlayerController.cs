@@ -49,8 +49,6 @@ public class PlayerController : MonoBehaviour
                 StartCoroutine(coyoteTime());
                 justLeftGround = true;
             }
-
-
         }
     }
 

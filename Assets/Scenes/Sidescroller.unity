@@ -1669,6 +1669,7 @@ GameObject:
   - component: {fileID: 1433354317}
   - component: {fileID: 1433354316}
   - component: {fileID: 1433354319}
+  - component: {fileID: 1433354320}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1705,7 +1706,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433354312}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86a1ce42ea3e3dd44868493ae73ec06d, type: 3}
   m_Name: 
@@ -1930,7 +1931,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.07685065}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -1940,7 +1941,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1, y: 1.1537013}
   m_EdgeRadius: 0
 --- !u!50 &1433354318
 Rigidbody2D:
@@ -1976,7 +1977,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433354312}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 777e70fc4ffcd3a46a222b87e6766cd2, type: 3}
   m_Name: 
@@ -1992,6 +1993,29 @@ MonoBehaviour:
   groundCheckMask:
     serializedVersion: 2
     m_Bits: 64
+--- !u!114 &1433354320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433354312}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6da9b7213bfc6fd428e25685157a7364, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::awedjfhasdPlayerController
+  body2D: {fileID: 1433354318}
+  maxSpeed: 5
+  accelerationTime: 0.5
+  decelerationTime: 0.25
+  apexHeight: 3.5
+  apexTime: 0.5
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  groundCheckDistance: 0.55
+  groundCheckSize: {x: 0.75, y: 0.2}
 --- !u!1 &1598075209
 GameObject:
   m_ObjectHideFlags: 0

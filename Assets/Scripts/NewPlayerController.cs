@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -38,6 +39,8 @@ public class NewPlayerController : MonoBehaviour
     private FacingDirection facingDirection = FacingDirection.right;
     private bool isGrounded = false;
     private bool isJumping = false;
+    public bool justLeftGround;
+    public bool isCoyoteTime;
 
     private Keyboard keyboard;
 
@@ -73,12 +76,28 @@ public class NewPlayerController : MonoBehaviour
             facingDirection = FacingDirection.right;
         }
 
-        if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
+        if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)
         {
-            isJumping = true;
+            if (isGrounded || isCoyoteTime)
+            {
+                isJumping = true;
+            }
         }
 
         MovementUpdate(playerInput);
+
+        if (IsGrounded())
+        {
+            justLeftGround = false;
+        }
+        else
+        {
+            if (justLeftGround == false)
+            {
+                StartCoroutine(coyoteTime());
+                justLeftGround = true;
+            }
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -122,6 +141,16 @@ public class NewPlayerController : MonoBehaviour
             groundCheckSize,
             0,
             groundCheckMask);
+    }
+
+
+    IEnumerator coyoteTime()
+    {
+        Debug.Log("coyotetimestart");
+        isCoyoteTime = true;
+        yield return new WaitForSeconds(0.2f);
+        Debug.Log("coyotetimeend");
+        isCoyoteTime = false;
     }
 
     public bool IsWalking()

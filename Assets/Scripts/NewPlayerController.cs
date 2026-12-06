@@ -1,4 +1,5 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -47,6 +48,10 @@ public class NewPlayerController : MonoBehaviour
     public float maxDashSpeed = 15f;
     public bool chargingDash;
     public bool dashing;
+
+    public GameObject chargingMeter;
+    public GameObject chargingVisuals;
+    public float barMaxFill = 0.94f;
 
     private Keyboard keyboard;
 
@@ -117,6 +122,7 @@ public class NewPlayerController : MonoBehaviour
                     if (dashTimer <= maxDashHold)//if the player hasn't held the dash until maxxed...
                     {
                         dashTimer += Time.deltaTime;//... start the timer
+                        chargingVisuals.transform.localScale = new Vector3(Mathf.Lerp(0, barMaxFill, dashTimer), 0.8f, 0);
                     }
                     else
                     {

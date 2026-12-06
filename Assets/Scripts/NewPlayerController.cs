@@ -42,15 +42,21 @@ public class NewPlayerController : MonoBehaviour
     public bool justLeftGround;
     public bool isCoyoteTime;
 
+    public float dashTimer;
+    public float minDashHold = 0.5f;
+    public float maxDashHold = 3f;
+
     private Keyboard keyboard;
 
     void Start()
     {
         body2D.gravityScale = 0;
 
+        //defining acceleration and deceleration 
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
 
+        //Calculating jumping variables
         gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
         jumpVelocity = 2 * apexHeight / apexTime;
         terminalVelocity = -2 * jumpVelocity;
@@ -60,32 +66,40 @@ public class NewPlayerController : MonoBehaviour
 
     void Update()
     {
-        CheckForGround();
+        CheckForGround();//make sure player doesn't fall through ground
 
         Vector2 playerInput = new ();
 
-        if (keyboard.aKey.isPressed)
+        if (keyboard.aKey.isPressed)//if player moves left...
         {
+            //... update movement variables to reflect that.
             playerInput.x += -1;
             facingDirection = FacingDirection.left;
         }
 
-        if (keyboard.dKey.isPressed)
+        if (keyboard.dKey.isPressed)//if player moves right...
         {
+            //... update movement variables to reflect that.
             playerInput.x += 1;
             facingDirection = FacingDirection.right;
         }
 
-        if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)
+        if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
         {
-            if (isGrounded || isCoyoteTime)
+            if (isGrounded || isCoyoteTime)//... check if the player is touching the ground or has just left the ground... 
             {
-                isJumping = true;
+                isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
             }
         }
 
-        MovementUpdate(playerInput);
+        if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
+        {
 
+        }
+
+        MovementUpdate(playerInput);//update the player to reflect their movements
+
+        //checking if the player has just left the ground - coyote time
         if (IsGrounded())
         {
             justLeftGround = false;
@@ -102,33 +116,33 @@ public class NewPlayerController : MonoBehaviour
 
     private void MovementUpdate(Vector2 playerInput)
     {
-        if (playerInput.x != 0)
+        if (playerInput.x != 0)//if the player is moving...
         {
-            velocity.x += acceleration * playerInput.x * Time.deltaTime;
-            velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);
+            velocity.x += acceleration * playerInput.x * Time.deltaTime;//... update their velocity to reflect their movements... 
+            velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);//... and clamp their velocity variable at their max speed
         }
-        else
+        else//if the player is not moving... 
         {
-            velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
+            velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);//... decelerate
         }
     }
 
     private void FixedUpdate()
     {
-        if (!isGrounded)
+        if (!isGrounded)//if the player is in the air... 
         {
-            velocity.y += gravity * Time.fixedDeltaTime;
-            velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);
+            velocity.y += gravity * Time.fixedDeltaTime;//... apply gravity... 
+            velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);//... and apply their teminal velocity so that they dont fall too fast
         }
-        else
+        else//if the player is not in the air... 
         {
-            velocity.y = 0;
+            velocity.y = 0;//... set their horizontal velocity to 0
         }
 
-        if (isJumping)
+        if (isJumping)//if the player is jumping... 
         {
             isJumping = false;
-            velocity.y = jumpVelocity;
+            velocity.y = jumpVelocity;// ... apply jump velocity vector
         }
 
         body2D.linearVelocity = velocity;
@@ -136,6 +150,7 @@ public class NewPlayerController : MonoBehaviour
 
     private void CheckForGround()
     {
+        //check if the player is touching the ground layer
         isGrounded = Physics2D.OverlapBox(
             transform.position + (Vector3)groundCheckOffset,
             groundCheckSize,
@@ -146,10 +161,9 @@ public class NewPlayerController : MonoBehaviour
 
     IEnumerator coyoteTime()
     {
-        Debug.Log("coyotetimestart");
+        //enable the ability to jump for a short bit and then turn it off
         isCoyoteTime = true;
         yield return new WaitForSeconds(0.2f);
-        Debug.Log("coyotetimeend");
         isCoyoteTime = false;
     }
 

@@ -39,6 +39,7 @@ public class NewPlayerController : MonoBehaviour
     private float gravity;
     private float jumpVelocity;
     private float terminalVelocity;
+    public float HorizontalWallJumpVelocity = 5;
 
     private FacingDirection facingDirection = FacingDirection.right;
     private bool isGrounded = false;
@@ -99,7 +100,7 @@ public class NewPlayerController : MonoBehaviour
 
             if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
             {
-                if (isGrounded || isCoyoteTime || isTouchingWall)//... check if the player is touching the ground or has just left the ground... 
+                if ((isGrounded || isCoyoteTime || isTouchingWall) && velocity.y <= 3)//... check if the player is touching the ground or has just left the ground... 
                 {
                     isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
                 }
@@ -239,6 +240,11 @@ public class NewPlayerController : MonoBehaviour
         {
             isJumping = false;
             velocity.y = jumpVelocity;// ... apply jump velocity vector
+
+            if (isTouchingWall && !isGrounded)
+            {
+                velocity.x = HorizontalWallJumpVelocity;
+            }
         }
 
         body2D.linearVelocity = velocity;

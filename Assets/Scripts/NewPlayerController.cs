@@ -29,6 +29,9 @@ public class NewPlayerController : MonoBehaviour
     public Vector2 groundCheckSize = new(0.5f, 0.1f);
     public LayerMask groundCheckMask;
 
+    public Vector2 wallCheckOffset = new(0.5f, 0f);
+    public Vector2 wallCheckSize = new(0.5f, 0.1f);
+
     private float acceleration;
     private float deceleration;
     public Vector2 velocity;
@@ -40,6 +43,7 @@ public class NewPlayerController : MonoBehaviour
     private FacingDirection facingDirection = FacingDirection.right;
     private bool isGrounded = false;
     private bool isJumping = false;
+    public bool isTouchingWall;
     public bool justLeftGround;
     public bool isCoyoteTime;
 
@@ -74,6 +78,7 @@ public class NewPlayerController : MonoBehaviour
     void Update()
     {
         CheckForGround();//make sure player doesn't fall through ground
+        CheckForWall();//make sure player doesn't fall through ground
 
         Vector2 playerInput = new();
         if (!dashing)
@@ -123,14 +128,25 @@ public class NewPlayerController : MonoBehaviour
                     {
                         dashTimer += Time.deltaTime;//... start the timer
                         chargingVisuals.transform.localScale = new Vector3(Mathf.Lerp(0, barMaxFill, dashTimer), 0.8f, 0);
+                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.red;
                     }
                     else
                     {
                         Debug.Log("max time met");
+                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.green;
                     }
                 }
-
             }
+
+            if (dashTimer >= 0.1f)
+            {
+                chargingMeter.SetActive(true);
+            }
+            else
+            {
+                chargingMeter.SetActive(false);
+            }
+
             if (Keyboard.current.shiftKey.wasReleasedThisFrame)
             {
                 if (dashTimer >= maxDashHold)
@@ -143,7 +159,7 @@ public class NewPlayerController : MonoBehaviour
         }
         else
         {
-            if (Keyboard.current.anyKey.wasPressedThisFrame)
+            if (Keyboard.current.anyKey.wasPressedThisFrame || isTouchingWall)
             {
                 dashing = false;
             }
@@ -229,6 +245,27 @@ public class NewPlayerController : MonoBehaviour
             groundCheckSize,
             0,
             groundCheckMask);
+    }
+
+    private void CheckForWall()
+    {
+        if (facingDirection == FacingDirection.left)
+        {
+            isTouchingWall = Physics2D.OverlapBox(
+            transform.position + (Vector3)wallCheckOffset * -1,
+            wallCheckSize,
+            0,
+            groundCheckMask);
+        }
+        else
+        {
+            isTouchingWall = Physics2D.OverlapBox(
+            transform.position + (Vector3)wallCheckOffset,
+            wallCheckSize,
+            0,
+            groundCheckMask);
+        }
+
     }
 
 

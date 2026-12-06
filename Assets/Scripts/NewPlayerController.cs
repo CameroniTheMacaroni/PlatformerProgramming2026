@@ -30,7 +30,7 @@ public class NewPlayerController : MonoBehaviour
 
     private float acceleration;
     private float deceleration;
-    private Vector2 velocity;
+    public Vector2 velocity;
 
     private float gravity;
     private float jumpVelocity;
@@ -44,6 +44,8 @@ public class NewPlayerController : MonoBehaviour
 
     public float dashTimer;
     public float maxDashHold = 2f;
+    public float maxDashSpeed = 15f;
+    public bool chargingDash;
     public bool dashing;
 
     private Keyboard keyboard;
@@ -93,24 +95,44 @@ public class NewPlayerController : MonoBehaviour
                 }
             }
 
+            //if (Keyboard.current.shiftKey.wasPressedThisFrame)
+            //{
+            //    chargingDash = true;
+            //}
+
             if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
             {
-
-                if (dashTimer <= maxDashHold)//if the player hasn't held the dash until maxxed...
+                if (velocity.x == 0)
                 {
-                    dashTimer += Time.deltaTime;//... start the timer
+                    chargingDash = true;
                 }
                 else
                 {
-                    Debug.Log("max time met");
+                    chargingDash = false;
+                    dashTimer = 0;
                 }
+
+                if (chargingDash == true)
+                {
+                    if (dashTimer <= maxDashHold)//if the player hasn't held the dash until maxxed...
+                    {
+                        dashTimer += Time.deltaTime;//... start the timer
+                    }
+                    else
+                    {
+                        Debug.Log("max time met");
+                    }
+                }
+
             }
             if (Keyboard.current.shiftKey.wasReleasedThisFrame)
             {
-                Debug.Log("stopped");
+                if (dashTimer >= maxDashHold)
+                {
+                    dashing = true;
+                }
                 dashTimer = 0;
-
-                dashing = true;
+                chargingDash = false;
             }
         }
         else
@@ -167,6 +189,8 @@ public class NewPlayerController : MonoBehaviour
         {
             velocity.x += acceleration * 1 * Time.deltaTime;
         }
+        velocity.x = Mathf.Clamp(velocity.x, -maxDashSpeed, maxDashSpeed);
+
         isGrounded = true;
     }
 

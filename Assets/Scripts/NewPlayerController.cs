@@ -43,8 +43,8 @@ public class NewPlayerController : MonoBehaviour
     public bool isCoyoteTime;
 
     public float dashTimer;
-    public float minDashHold = 0.5f;
-    public float maxDashHold = 3f;
+    public float maxDashHold = 2f;
+    public bool dashing;
 
     private Keyboard keyboard;
 
@@ -68,36 +68,67 @@ public class NewPlayerController : MonoBehaviour
     {
         CheckForGround();//make sure player doesn't fall through ground
 
-        Vector2 playerInput = new ();
-
-        if (keyboard.aKey.isPressed)//if player moves left...
-        {
-            //... update movement variables to reflect that.
-            playerInput.x += -1;
-            facingDirection = FacingDirection.left;
-        }
-
-        if (keyboard.dKey.isPressed)//if player moves right...
-        {
-            //... update movement variables to reflect that.
-            playerInput.x += 1;
-            facingDirection = FacingDirection.right;
-        }
-
-        if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
-        {
-            if (isGrounded || isCoyoteTime)//... check if the player is touching the ground or has just left the ground... 
+        Vector2 playerInput = new();
+        if (!dashing)
+        { 
+            if (keyboard.aKey.isPressed)//if player moves left...
             {
-                isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
+                //... update movement variables to reflect that.
+                playerInput.x += -1;
+                facingDirection = FacingDirection.left;
+            }
+
+            if (keyboard.dKey.isPressed)//if player moves right...
+            {
+                //... update movement variables to reflect that.
+                playerInput.x += 1;
+                facingDirection = FacingDirection.right;
+            }
+
+            if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
+            {
+                if (isGrounded || isCoyoteTime)//... check if the player is touching the ground or has just left the ground... 
+                {
+                    isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
+                }
+            }
+
+            if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
+            {
+
+                if (dashTimer <= maxDashHold)//if the player hasn't held the dash until maxxed...
+                {
+                    dashTimer += Time.deltaTime;//... start the timer
+                }
+                else
+                {
+                    Debug.Log("max time met");
+                }
+            }
+            if (Keyboard.current.shiftKey.wasReleasedThisFrame)
+            {
+                Debug.Log("stopped");
+                dashTimer = 0;
+
+                dashing = true;
+            }
+        }
+        else
+        {
+            if (Keyboard.current.anyKey.wasPressedThisFrame)
+            {
+                dashing = false;
             }
         }
 
-        if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
+        if (dashing)
         {
-
+            dash();
         }
-
-        MovementUpdate(playerInput);//update the player to reflect their movements
+        else
+        {
+            MovementUpdate(playerInput);//update the player to reflect their movements
+        }
 
         //checking if the player has just left the ground - coyote time
         if (IsGrounded())
@@ -125,6 +156,18 @@ public class NewPlayerController : MonoBehaviour
         {
             velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);//... decelerate
         }
+    }
+    public void dash()
+    {
+        if (facingDirection == FacingDirection.left)
+        {
+            velocity.x += acceleration * -1 * Time.deltaTime;
+        }
+        else
+        {
+            velocity.x += acceleration * 1 * Time.deltaTime;
+        }
+        isGrounded = true;
     }
 
     private void FixedUpdate()

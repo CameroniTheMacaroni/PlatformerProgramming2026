@@ -99,7 +99,7 @@ public class NewPlayerController : MonoBehaviour
 
             if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
             {
-                if (isGrounded || isCoyoteTime)//... check if the player is touching the ground or has just left the ground... 
+                if (isGrounded || isCoyoteTime || isTouchingWall)//... check if the player is touching the ground or has just left the ground... 
                 {
                     isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
                 }
@@ -112,7 +112,7 @@ public class NewPlayerController : MonoBehaviour
 
             if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
             {
-                if (velocity.x == 0)
+                if (velocity == Vector2.zero)
                 {
                     chargingDash = true;
                 }
@@ -220,7 +220,14 @@ public class NewPlayerController : MonoBehaviour
     {
         if (!isGrounded)//if the player is in the air... 
         {
-            velocity.y += gravity * Time.fixedDeltaTime;//... apply gravity... 
+            if (isTouchingWall && velocity.y < 0)
+            {
+                velocity.y += (gravity / 2) * Time.fixedDeltaTime;//... apply gravity at half power 
+            }
+            else
+            {
+                velocity.y += gravity * Time.fixedDeltaTime;//... apply gravity at full power
+            }
             velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);//... and apply their teminal velocity so that they dont fall too fast
         }
         else//if the player is not in the air... 

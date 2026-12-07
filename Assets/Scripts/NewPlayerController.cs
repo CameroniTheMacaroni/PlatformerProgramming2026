@@ -45,9 +45,12 @@ public class NewPlayerController : MonoBehaviour
     private bool isGrounded = false;
     private bool isJumping = false;
     public bool isTouchingWall;
+
+    public bool justLeftWall;
     public bool justLeftGround;
     public bool isCoyoteTime;
-    public float coyoteTime = 0.2f;
+    public float coyoteTimeWalk = 0.2f;
+    public float coyoteTimeWallJump = 0.5f;
 
     public float dashTimer;
     public float maxDashHold = 2f;
@@ -185,8 +188,21 @@ public class NewPlayerController : MonoBehaviour
         {
             if (justLeftGround == false)
             {
-                StartCoroutine(beginCoyoteTime());
+                StartCoroutine(beginCoyoteTime(coyoteTimeWalk));
                 justLeftGround = true;
+            }
+        }
+
+        if (isTouchingWall)
+        {
+            justLeftWall = false;
+        }
+        else
+        {
+            if (justLeftWall == false)
+            {
+                StartCoroutine(beginCoyoteTime(coyoteTimeWallJump));
+                justLeftWall = true;
             }
         }
     }
@@ -245,13 +261,23 @@ public class NewPlayerController : MonoBehaviour
 
             if (isTouchingWall && !isGrounded)
             {
-                if(facingDirection == FacingDirection.right)
+                float inverter;
+                if (isCoyoteTime)
                 {
-                    velocity.x = HorizontalWallJumpVelocity * -1;
+                    inverter = -1;
                 }
                 else
                 {
-                    velocity.x = HorizontalWallJumpVelocity;
+                    inverter = 1;
+                }
+
+                if(facingDirection == FacingDirection.right)
+                {
+                    velocity.x = HorizontalWallJumpVelocity * -1 * inverter;//apply force to the left
+                }
+                else
+                {
+                    velocity.x = HorizontalWallJumpVelocity * inverter;
                 }
             }
         }
@@ -271,14 +297,14 @@ public class NewPlayerController : MonoBehaviour
 
     private void CheckForWall()
     {
-        if (!isGrounded)
-        {
-            if (Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask) || Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))
-            {
-                isTouchingWall = true;
-            }
-        }
-        else if (facingDirection == FacingDirection.left)
+        //if (!isGrounded)
+        //{
+        //    if (Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask) || Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))
+        //    {
+        //        isTouchingWall = true;
+        //    }
+        //}
+        if (facingDirection == FacingDirection.left)
         {
             isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask);//left
         }
@@ -289,7 +315,7 @@ public class NewPlayerController : MonoBehaviour
 
     }
 
-    IEnumerator beginCoyoteTime()
+    IEnumerator beginCoyoteTime(float coyoteTime)
     {
         //enable the ability to jump for a short bit and then turn it off
         isCoyoteTime = true;

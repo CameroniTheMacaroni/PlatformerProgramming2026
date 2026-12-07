@@ -47,6 +47,7 @@ public class NewPlayerController : MonoBehaviour
     public bool isTouchingWall;
     public bool justLeftGround;
     public bool isCoyoteTime;
+    public float coyoteTime = 0.2f;
 
     public float dashTimer;
     public float maxDashHold = 2f;
@@ -100,7 +101,7 @@ public class NewPlayerController : MonoBehaviour
 
             if (keyboard.spaceKey.wasPressedThisFrame && !isJumping)//if the player presses space and hasn't jumped yet... 
             {
-                if ((isGrounded || isCoyoteTime || isTouchingWall) && velocity.y <= 3)//... check if the player is touching the ground or has just left the ground... 
+                if (isGrounded || isCoyoteTime || isTouchingWall)//... check if the player is touching the ground or has just left the ground... 
                 {
                     isJumping = true;//... and update the flag for the rigid body, coninued in fixedUpdate
                 }
@@ -184,7 +185,7 @@ public class NewPlayerController : MonoBehaviour
         {
             if (justLeftGround == false)
             {
-                StartCoroutine(coyoteTime());
+                StartCoroutine(beginCoyoteTime());
                 justLeftGround = true;
             }
         }
@@ -202,6 +203,7 @@ public class NewPlayerController : MonoBehaviour
             velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);//... decelerate
         }
     }
+   
     public void dash()
     {
         if (facingDirection == FacingDirection.left)
@@ -243,7 +245,14 @@ public class NewPlayerController : MonoBehaviour
 
             if (isTouchingWall && !isGrounded)
             {
-                velocity.x = HorizontalWallJumpVelocity;
+                if(facingDirection == FacingDirection.right)
+                {
+                    velocity.x = HorizontalWallJumpVelocity * -1;
+                }
+                else
+                {
+                    velocity.x = HorizontalWallJumpVelocity;
+                }
             }
         }
 
@@ -262,31 +271,29 @@ public class NewPlayerController : MonoBehaviour
 
     private void CheckForWall()
     {
-        if (facingDirection == FacingDirection.left)
+        if (!isGrounded)
         {
-            isTouchingWall = Physics2D.OverlapBox(
-            transform.position + (Vector3)wallCheckOffset * -1,
-            wallCheckSize,
-            0,
-            groundCheckMask);
+            if (Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask) || Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))
+            {
+                isTouchingWall = true;
+            }
+        }
+        else if (facingDirection == FacingDirection.left)
+        {
+            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask);//left
         }
         else
         {
-            isTouchingWall = Physics2D.OverlapBox(
-            transform.position + (Vector3)wallCheckOffset,
-            wallCheckSize,
-            0,
-            groundCheckMask);
+            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask);//right
         }
 
     }
 
-
-    IEnumerator coyoteTime()
+    IEnumerator beginCoyoteTime()
     {
         //enable the ability to jump for a short bit and then turn it off
         isCoyoteTime = true;
-        yield return new WaitForSeconds(0.2f);
+        yield return new WaitForSeconds(coyoteTime);
         isCoyoteTime = false;
     }
 

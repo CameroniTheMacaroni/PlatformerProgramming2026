@@ -259,25 +259,16 @@ public class NewPlayerController : MonoBehaviour
             isJumping = false;
             velocity.y = jumpVelocity;// ... apply jump velocity vector
 
-            if (isTouchingWall && !isGrounded)
+            if (!isGrounded)
             {
-                float inverter;
-                if (isCoyoteTime)
-                {
-                    inverter = -1;
-                }
-                else
-                {
-                    inverter = 1;
-                }
 
-                if(facingDirection == FacingDirection.right)
+                if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))//left
                 {
-                    velocity.x = HorizontalWallJumpVelocity * -1 * inverter;//apply force to the left
+                    velocity.x = HorizontalWallJumpVelocity;//apply force to the right
                 }
-                else
+                else if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask))//right
                 {
-                    velocity.x = HorizontalWallJumpVelocity * inverter;
+                    velocity.x = HorizontalWallJumpVelocity * -1;
                 }
             }
         }
@@ -297,13 +288,7 @@ public class NewPlayerController : MonoBehaviour
 
     private void CheckForWall()
     {
-        //if (!isGrounded)
-        //{
-        //    if (Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask) || Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))
-        //    {
-        //        isTouchingWall = true;
-        //    }
-        //}
+
         if (facingDirection == FacingDirection.left)
         {
             isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask);//left

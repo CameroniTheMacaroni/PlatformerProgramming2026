@@ -2086,7 +2086,7 @@ Transform:
   m_GameObject: {fileID: 1419490946}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.15, y: 0.77, z: 0}
+  m_LocalPosition: {x: 14.15, y: 0.77, z: 0.21}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2108,6 +2108,7 @@ GameObject:
   - component: {fileID: 1433354317}
   - component: {fileID: 1433354316}
   - component: {fileID: 1433354319}
+  - component: {fileID: 1433354320}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2390,7 +2391,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!114 &1433354319
 MonoBehaviour:
@@ -2419,9 +2420,13 @@ MonoBehaviour:
   wallCheckSize: {x: 0.5, y: 0.1}
   velocity: {x: 0, y: 0}
   HorizontalWallJumpVelocity: 5
+  facingDirection: 1
   isTouchingWall: 0
+  justLeftWall: 0
   justLeftGround: 0
   isCoyoteTime: 0
+  coyoteTimeWalk: 0.2
+  coyoteTimeWallJump: 0.5
   dashTimer: 0
   maxDashHold: 1
   maxDashSpeed: 15
@@ -2430,6 +2435,24 @@ MonoBehaviour:
   chargingMeter: {fileID: 548094804}
   chargingVisuals: {fileID: 975706987}
   barMaxFill: 0.94
+--- !u!114 &1433354320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433354312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f88251ff5860d4d9adb7cd9aefd6c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BouncyBallSpawner
+  bouncyBall: {fileID: 8976420423636548059, guid: ed0242e5108bc094ea0f6ea3fdd5a9d0, type: 3}
+  spawnedBouncyBall: {fileID: 0}
+  ballStartVelocity: {x: 5, y: 8}
+  power: 0
+  rb: {fileID: 0}
+  controller: {fileID: 1433354319}
 --- !u!1 &1598075209
 GameObject:
   m_ObjectHideFlags: 0

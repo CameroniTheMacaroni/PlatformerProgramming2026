@@ -41,7 +41,7 @@ public class NewPlayerController : MonoBehaviour
     private float terminalVelocity;
     public float HorizontalWallJumpVelocity = 5;
 
-    private FacingDirection facingDirection = FacingDirection.right;
+    public FacingDirection facingDirection = FacingDirection.right;
     private bool isGrounded = false;
     private bool isJumping = false;
     public bool isTouchingWall;
@@ -117,32 +117,32 @@ public class NewPlayerController : MonoBehaviour
 
             if (Keyboard.current.shiftKey.isPressed)//if the player starts their long dash... 
             {
-                if (velocity == Vector2.zero)
+                if (velocity == Vector2.zero)//... and if the player isnt moving...
                 {
-                    chargingDash = true;
+                    chargingDash = true;//... begin charging...
                 }
-                else
+                else //... if not... 
                 {
-                    chargingDash = false;
-                    dashTimer = 0;
+                    chargingDash = false;//... stop charging... 
+                    dashTimer = 0;//... and reset the timer
                 }
 
-                if (chargingDash == true)
+                if (chargingDash == true)//... if the player is charging their dash...
                 {
-                    if (dashTimer <= maxDashHold)//if the player hasn't held the dash until maxxed...
+                    if (dashTimer <= maxDashHold)//... and it's not fully charged...
                     {
-                        dashTimer += Time.deltaTime;//... start the timer
-                        chargingVisuals.transform.localScale = new Vector3(Mathf.Lerp(0, barMaxFill, dashTimer), 0.8f, 0);
-                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.red;
+                        dashTimer += Time.deltaTime;//... add to the timer, ...
+                        chargingVisuals.transform.localScale = new Vector3(Mathf.Lerp(0, barMaxFill, dashTimer), 0.8f, 0);//... update charging visuals to reflect progress, ...
+                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.red;//... and ensure the charging bar is red
                     }
-                    else
+                    else//... if the player is charging but their meter is fully charged... 
                     {
-                        Debug.Log("max time met");
-                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.green;
+                        chargingVisuals.GetComponent<SpriteRenderer>().color = Color.green;//... change the color of the charging visual to green
                     }
                 }
             }
 
+            //if the player has begun their dash, activate the charging visuals
             if (dashTimer >= 0.1f)
             {
                 chargingMeter.SetActive(true);
@@ -152,31 +152,31 @@ public class NewPlayerController : MonoBehaviour
                 chargingMeter.SetActive(false);
             }
 
-            if (Keyboard.current.shiftKey.wasReleasedThisFrame)
+            if (Keyboard.current.shiftKey.wasReleasedThisFrame)//if the player releases their dash... 
             {
-                if (dashTimer >= maxDashHold)
+                if (dashTimer >= maxDashHold)//... and their charge meter was full... 
                 {
-                    dashing = true;
+                    dashing = true;//... begin dashing... 
                 }
-                dashTimer = 0;
-                chargingDash = false;
+                dashTimer = 0;//... reset timer... 
+                chargingDash = false;//... and stop changing the dash
             }
         }
-        else
+        else//... if the player is dashing... 
         {
-            if (Keyboard.current.anyKey.wasPressedThisFrame || isTouchingWall)
+            if (Keyboard.current.anyKey.wasPressedThisFrame || isTouchingWall)//... if there's any player input or the player hits a wall... 
             {
-                dashing = false;
+                dashing = false;//... stop dashing
             }
         }
 
         if (dashing)
         {
-            dash();
+            dash();//update the player position to reflect their dash
         }
         else
         {
-            MovementUpdate(playerInput);//update the player to reflect their movements
+            MovementUpdate(playerInput);//update the player position to reflect their movements
         }
 
         //checking if the player has just left the ground - coyote time
@@ -193,6 +193,7 @@ public class NewPlayerController : MonoBehaviour
             }
         }
 
+        //checking if the player has just left a wall - coyote time
         if (isTouchingWall)
         {
             justLeftWall = false;
@@ -222,6 +223,7 @@ public class NewPlayerController : MonoBehaviour
    
     public void dash()
     {
+        //move player depending on which direction they're facing
         if (facingDirection == FacingDirection.left)
         {
             velocity.x += acceleration * -1 * Time.deltaTime;
@@ -230,16 +232,16 @@ public class NewPlayerController : MonoBehaviour
         {
             velocity.x += acceleration * 1 * Time.deltaTime;
         }
-        velocity.x = Mathf.Clamp(velocity.x, -maxDashSpeed, maxDashSpeed);
+        velocity.x = Mathf.Clamp(velocity.x, -maxDashSpeed, maxDashSpeed);//prevent them from going too fast
 
-        isGrounded = true;
+        isGrounded = true;//treat them as being grounded so that gravity doesn't affect them
     }
 
     private void FixedUpdate()
     {
         if (!isGrounded)//if the player is in the air... 
         {
-            if (isTouchingWall && velocity.y < 0)
+            if (isTouchingWall && velocity.y < 0)//... and if the player is falling while touching a wall... 
             {
                 velocity.y += (gravity / 2) * Time.fixedDeltaTime;//... apply gravity at half power 
             }
@@ -256,24 +258,24 @@ public class NewPlayerController : MonoBehaviour
 
         if (isJumping)//if the player is jumping... 
         {
-            isJumping = false;
-            velocity.y = jumpVelocity;// ... apply jump velocity vector
+            isJumping = false;//... only let this code run once per jump... 
+            velocity.y = jumpVelocity;// ... and apply jump velocity vector
 
-            if (!isGrounded)
+            if (!isGrounded)//if the player is not jumping from off the ground (wall jumping)
             {
 
-                if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))//left
+                if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask))//check for wall on left
                 {
                     velocity.x = HorizontalWallJumpVelocity;//apply force to the right
                 }
-                else if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask))//right
+                else if(Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask))//check for wall on right
                 {
-                    velocity.x = HorizontalWallJumpVelocity * -1;
+                    velocity.x = HorizontalWallJumpVelocity * -1;//apply force to the left
                 }
             }
         }
 
-        body2D.linearVelocity = velocity;
+        body2D.linearVelocity = velocity;//apply velocity to player
     }
 
     private void CheckForGround()
@@ -291,11 +293,11 @@ public class NewPlayerController : MonoBehaviour
 
         if (facingDirection == FacingDirection.left)
         {
-            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask);//left
+            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset * -1, wallCheckSize, 0, groundCheckMask);//check for wall on left
         }
         else
         {
-            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask);//right
+            isTouchingWall = Physics2D.OverlapBox(transform.position + (Vector3)wallCheckOffset, wallCheckSize, 0, groundCheckMask);//check for wall on right
         }
 
     }
